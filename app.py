@@ -3,6 +3,25 @@ from streamlit_cookies_controller import CookieController
 
 # Initialize the controller
 controller = CookieController()
+# Read existing progress from the cookie
+saved_progress = controller.get('user_progress')
+
+if saved_progress is None:
+    saved_progress = 0
+
+# Initialize session state with the cookie value
+if "progress" not in st.session_state:
+    st.session_state.progress = int(saved_progress)
+  if st.button("Advance Progress"):
+    st.session_state.progress += 25
+    if st.session_state.progress > 100:
+        st.session_state.progress = 100
+        
+    # Save the updated value to the browser cookie
+    controller.set('user_progress', st.session_state.progress)
+
+st.progress(st.session_state.progress)
+st.write(f"Current Progress: {st.session_state.progress}%")
 import hmac
 import pandas as pd
 import streamlit as st
