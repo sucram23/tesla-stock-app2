@@ -1,4 +1,16 @@
 import streamlit as st
+
+# Initialize session state variables if they don't exist
+if "progress" not in st.session_state:
+    st.session_state.progress = 0
+
+# Example interactive element that updates progress
+if st.button("Complete Step"):
+    st.session_state.progress += 25
+
+st.write(f"Current Progress: {st.session_state.progress}%")
+st.progress(st.session_state.progress)
+import streamlit as st
 from streamlit_cookies_controller import CookieController
 
 controller = CookieController()
