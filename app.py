@@ -1,8 +1,14 @@
 import streamlit as st
 from streamlit_cookies_controller import CookieController
+# Read existing progress from the cookie
+saved_progress = controller.get('user_progress')
 
-# Initialize the controller
-controller = CookieController()
+if saved_progress is None:
+    saved_progress = 0
+
+# Initialize session state with the cookie value
+if "progress" not in st.session_state:
+    st.session_state.progress = int(saved_progress)
 import hmac
 import pandas as pd
 import streamlit as st
