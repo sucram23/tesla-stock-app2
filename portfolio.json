@@ -53,5 +53,10 @@
     "Ticker": "COST",
     "Shares": 5.0,
     "Buy Price": 552.85
+  },
+  {
+    "Ticker": "CSGP",
+    "Shares": 28.0,
+    "Buy Price": 110.03
   }
 ]
