@@ -78,5 +78,10 @@
     "Ticker": "INSG",
     "Shares": 17.0,
     "Buy Price": 82.01
+  },
+  {
+    "Ticker": "META",
+    "Shares": 35.0,
+    "Buy Price": 256.4
   }
 ]
