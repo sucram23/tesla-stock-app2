@@ -13,10 +13,5 @@
     "Ticker": "NVDA",
     "Shares": 1.0,
     "Buy Price": 100.0
-  },
-  {
-    "Ticker": "AMZN",
-    "Shares": 8.688686868686869e+34,
-    "Buy Price": 100.0
   }
 ]
