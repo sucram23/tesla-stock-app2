@@ -88,5 +88,10 @@
     "Ticker": "MSFT",
     "Shares": 109.0,
     "Buy Price": 183.27
+  },
+  {
+    "Ticker": "PRU",
+    "Shares": 90.0,
+    "Buy Price": 35.0
   }
 ]
