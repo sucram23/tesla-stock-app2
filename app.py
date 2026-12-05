@@ -8,7 +8,7 @@ import yfinance as tck
 st.set_page_config(page_title="Stock & Portfolio Tracker", layout="wide")
 
 # Replace with your exact GitHub username/repo
-REPO_NAME = "your-github-username/tesla-stock-app2"
+REPO_NAME = "sucram23/tesla-stock-app2"
 FILE_PATH = "portfolio.json"
 
 DEFAULT_HOLDINGS = [
