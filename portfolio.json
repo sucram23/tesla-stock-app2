@@ -83,5 +83,10 @@
     "Ticker": "META",
     "Shares": 35.0,
     "Buy Price": 256.4
+  },
+  {
+    "Ticker": "MSFT",
+    "Shares": 109.0,
+    "Buy Price": 183.27
   }
 ]
