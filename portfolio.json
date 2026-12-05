@@ -118,5 +118,10 @@
     "Ticker": "WMT",
     "Shares": 72.0,
     "Buy Price": 41.02
+  },
+  {
+    "Ticker": "YCBD",
+    "Shares": 5.0,
+    "Buy Price": 846.04
   }
 ]
