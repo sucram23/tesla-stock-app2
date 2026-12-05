@@ -73,5 +73,10 @@
     "Ticker": "GWW",
     "Shares": 3.0,
     "Buy Price": 804.33
+  },
+  {
+    "Ticker": "INSG",
+    "Shares": 17.0,
+    "Buy Price": 82.01
   }
 ]
