@@ -28,5 +28,10 @@
     "Ticker": "ARKG",
     "Shares": 22.0,
     "Buy Price": 90.03
+  },
+  {
+    "Ticker": "ARKK",
+    "Shares": 23.0,
+    "Buy Price": 124.473
   }
 ]
