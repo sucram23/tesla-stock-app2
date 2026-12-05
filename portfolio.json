@@ -48,5 +48,10 @@
     "Ticker": "CHPT",
     "Shares": 16.0,
     "Buy Price": 396.37
+  },
+  {
+    "Ticker": "COST",
+    "Shares": 5.0,
+    "Buy Price": 552.85
   }
 ]
