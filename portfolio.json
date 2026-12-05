@@ -63,5 +63,10 @@
     "Ticker": "EOSE",
     "Shares": 40.0,
     "Buy Price": 9.98
+  },
+  {
+    "Ticker": "GOOGL",
+    "Shares": 44.0,
+    "Buy Price": 140.49
   }
 ]
