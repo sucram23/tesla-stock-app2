@@ -319,7 +319,7 @@ def sync_portfolio_edits():
     if idx in edited_rows:
       changes = edited_rows[idx]
       if "Shares" in changes and changes["Shares"] is not None:
-new_item["Shares"] = float(changes["Shares"])
+    new_item["Shares"] = float(changes["Shares"])
 if "Buy Price ($)" in changes and changes["Buy Price ($)"] is not None:
 new_item["Buy Price"] = float(changes["Buy Price ($)"])
 if new_item["Shares"] > 0:
