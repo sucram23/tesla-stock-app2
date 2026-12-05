@@ -68,5 +68,10 @@
     "Ticker": "GOOGL",
     "Shares": 44.0,
     "Buy Price": 140.49
+  },
+  {
+    "Ticker": "GWW",
+    "Shares": 3.0,
+    "Buy Price": 804.33
   }
 ]
