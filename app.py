@@ -1,11 +1,24 @@
-import streamlit as st
-from streamlit_cookies_controller import CookieController
 import hmac
+import json
 import pandas as pd
 import streamlit as st
+from streamlit_cookies_controller import CookieController
 import yfinance as tck
 
 st.set_page_config(page_title="Stock & Portfolio Tracker", layout="wide")
+
+# Initialize CookieController right after set_page_config
+controller = CookieController()
+
+DEFAULT_HOLDINGS = [
+    {"Ticker": "TSLA", "Shares": 10.0, "Buy Price": 250.00},
+    {"Ticker": "AAPL", "Shares": 5.0, "Buy Price": 180.00},
+]
+
+
+def save_holdings_to_cookie(holdings_list):
+  st.session_state.holdings = holdings_list
+  controller.set("portfolio_holdings", json.dumps(holdings_list))
 
 
 def check_password():
@@ -39,11 +52,20 @@ if st.button("Lock App"):
   st.session_state["password_correct"] = False
   st.rerun()
 
-if "holdings" not in st.session_state:
-  st.session_state.holdings = [
-      {"Ticker": "TSLA", "Shares": 10.0, "Buy Price": 250.00},
-      {"Ticker": "AAPL", "Shares": 5.0, "Buy Price": 180.00},
-  ]
+# Load saved holdings from browser cookie once per session
+if "holdings_loaded" not in st.session_state:
+  raw_cookie = controller.get("portfolio_holdings")
+  if raw_cookie is not None:
+    try:
+      parsed = (
+          json.loads(raw_cookie) if isinstance(raw_cookie, str) else raw_cookie
+      )
+      st.session_state.holdings = parsed if isinstance(parsed, list) else []
+    except Exception:
+      st.session_state.holdings = DEFAULT_HOLDINGS.copy()
+    st.session_state.holdings_loaded = True
+  elif "holdings" not in st.session_state:
+    st.session_state.holdings = DEFAULT_HOLDINGS.copy()
 
 
 def get_live_price(symbol, fallback=0.0):
@@ -268,7 +290,7 @@ if ticker_symbol:
         )
       else:
         st.info(
-            f"Wall Street analyst price targets are not available for"
+            "Wall Street analyst price targets are not available for"
             f" {ticker_symbol}."
         )
 
@@ -283,105 +305,145 @@ st.divider()
 
 st.header("My Portfolio")
 
+
+def sync_portfolio_edits():
+  editor_state = st.session_state.get("portfolio_editor", {})
+  edited_rows = editor_state.get("edited_rows", {})
+  deleted_rows = set(editor_state.get("deleted_rows", []))
+
+  updated_holdings = []
+  for idx, item in enumerate(st.session_state.holdings):
+    if idx in deleted_rows:
+      continue
+    new_item = item.copy()
+    if idx in edited_rows:
+      changes = edited_rows[idx]
+      if "Shares" in changes and changes["Shares"] is not None:
+new_item["Shares"] = float(changes["Shares"])
+if "Buy Price ($)" in changes and changes["Buy Price ($)"] is not None:
+new_item["Buy Price"] = float(changes["Buy Price ($)"])
+if new_item["Shares"] > 0:
+updated_holdings.append(new_item)
+save_holdings_to_cookie(updated_holdings)
 rows = []
 total_value = 0.0
 total_cost = 0.0
 total_day_change = 0.0
-
 for item in st.session_state.holdings:
-  sym = item["Ticker"]
-  sh = float(item["Shares"])
-  bp = float(item["Buy Price"])
-  curr, prev = get_live_price(sym, fallback=bp)
-  val = sh * curr
-  cost = sh * bp
-  day_chg = sh * (curr - prev)
-  total_value += val
-  total_cost += cost
-  total_day_change += day_chg
-  rows.append({
-      "Ticker": sym,
-      "Shares": sh,
-      "Buy Price ($)": round(bp, 2),
-      "Current Price ($)": round(curr, 2),
-      "Total Value ($)": round(val, 2),
-      "Profit / Loss ($)": round(val - cost, 2),
-      "Return (%)": round(((curr - bp) / bp) * 100, 2) if bp > 0 else 0.0,
-  })
-
+sym = item["Ticker"]
+sh = float(item["Shares"])
+bp = float(item["Buy Price"])
+curr, prev = get_live_price(sym, fallback=bp)
+val = sh * curr
+cost = sh * bp
+day_chg = sh * (curr - prev)
+total_value += val
+total_cost += cost
+total_day_change += day_chg
+rows.append({
+"Ticker": sym,
+"Shares": sh,
+"Buy Price ($)": round(bp, 2),
+"Current Price ($)": round(curr, 2),
+"Total Value ($)": round(val, 2),
+"Profit / Loss ($)": round(val - cost, 2),
+"Return (%)": round(((curr - bp) / bp) * 100, 2) if bp > 0 else 0.0,
+})
 with st.container(border=True):
-  st.subheader("Portfolio Summary Keycard")
-  k1, k2, k3 = st.columns(3)
-  k1.metric(
-      "Total Portfolio Value",
-      f"${total_value:,.2f}",
-      f"{total_day_change:+,.2f} Today",
-  )
-  k2.metric(
-      "Total Invested Cost",
-      f"${total_cost:,.2f}",
-      f"{len(rows)} Holdings",
-      delta_color="off",
-  )
-  k3.metric("Total Profit / Loss", f"${total_value - total_cost:+,.2f}")
-
+st.subheader("Portfolio Summary Keycard")
+k1, k2, k3 = st.columns(3)
+k1.metric(
+"Total Portfolio Value",
+f"${total_value:,.2f}",
+f"{total_day_change:+,.2f} Today",
+)
+k2.metric(
+"Total Invested Cost",
+f"${total_cost:,.2f}",
+f"{len(rows)} Holdings",
+delta_color="off",
+)
+k3.metric("Total Profit / Loss", f"${total_value - total_cost:+,.2f}")
 st.subheader("Add a New Stock to Portfolio")
-c1, c2, c3, c4 = st.columns(4)
+c1, c2, c3, c4 = st.columns(4, vertical_alignment="bottom")
 new_sym = (
-    c1.text_input("Stock Ticker (e.g., NVDA)", key="add_ticker_box")
-    .upper()
-    .strip()
+c1.text_input("Stock Ticker (e.g., NVDA)", key="add_ticker_box")
+.upper()
+.strip()
 )
 new_sh = c2.number_input(
-    "Quantity (Shares)", min_value=0.01, value=1.0, step=1.0, key="add_shares_box"
+"Quantity (Shares)", min_value=0.01, value=1.0, step=1.0, key="add_shares_box"
 )
 new_bp = c3.number_input(
-    "Buy Price ($)", min_value=0.0, value=100.0, step=1.0, key="add_price_box"
+"Buy Price ($)", min_value=0.0, value=100.0, step=1.0, key="add_price_box"
 )
-
-if c4.button("Add Stock", key="add_stock_btn"):
-  if new_sym:
-    # Check if stock already exists in portfolio, update it or add new
-    existing = next(
-        (
-            item
-            for item in st.session_state.holdings
-            if item["Ticker"] == new_sym
-        ),
-        None,
-    )
-    if existing:
-      existing["Shares"] += new_sh
-      existing["Buy Price"] = new_bp
-    else:
-      st.session_state.holdings.append(
-          {"Ticker": new_sym, "Shares": new_sh, "Buy Price": new_bp}
-      )
-    st.success(f"Successfully added/updated {new_sym}!")
-    st.rerun()
-  else:
-    st.error("Please enter a valid ticker symbol.")
-
-st.subheader("Current Holdings")
-if rows:
-  portfolio_df = pd.DataFrame(rows)
-  st.dataframe(portfolio_df, use_container_width=True)
-
-  # Option to remove a stock
-  r_col1, r_col2 = st.columns([2, 1])
-  remove_sym = r_col1.selectbox(
-      "Select Stock Ticker to Remove",
-      options=[""] + [r["Ticker"] for r in rows],
-      key="remove_ticker_select",
-  )
-  if r_col2.button("Remove Stock", key="remove_stock_btn"):
-    if remove_sym:
-      st.session_state.holdings = [
-          item for item in st.session_state.holdings if item["Ticker"] != remove_sym
-      ]
-      st.success(f"Removed {remove_sym} from portfolio.")
-      st.rerun()
-    else:
-      st.warning("Please select a ticker to remove.")
+if c4.button("Add Stock", key="add_stock_btn", use_container_width=True):
+if new_sym:
+updated = [item.copy() for item in st.session_state.holdings]
+existing = next(
+(item for item in updated if item["Ticker"] == new_sym),
+None,
+)
+if existing:
+total_sh = existing["Shares"] + new_sh
+existing["Buy Price"] = (
+(existing["Shares"] * existing["Buy Price"]) + (new_sh * new_bp)
+) / total_sh
+existing["Shares"] = total_sh
 else:
-  st.info("Your portfolio is currently empty.")
+updated.append({"Ticker": new_sym, "Shares": new_sh, "Buy Price": new_bp})
+save_holdings_to_cookie(updated)
+st.rerun()
+else:
+st.error("Please enter a valid ticker symbol.")
+st.subheader("Current Holdings (Double-Click Shares or Buy Price to Edit)")
+if rows:
+portfolio_df = pd.DataFrame(rows)
+st.data_editor(
+portfolio_df,
+use_container_width=True,
+hide_index=True,
+num_rows="dynamic",
+key="portfolio_editor",
+on_change=sync_portfolio_edits,
+disabled=[
+"Ticker",
+"Current Price ($)",
+"Total Value ($)",
+"Profit / Loss ($)",
+"Return (%)",
+],
+column_config={
+"Shares": st.column_config.NumberColumn(
+"Shares", min_value=0.01, step=0.1, required=True
+),
+"Buy Price ($)": st.column_config.NumberColumn(
+"Buy Price ($)", min_value=0.0, format="$%.2f", required=True
+),
+"Current Price ($)": st.column_config.NumberColumn(format="$%.2f"),
+"Total Value ($)": st.column_config.NumberColumn(format="$%.2f"),
+"Profit / Loss ($)": st.column_config.NumberColumn(format="$%+.2f"),
+"Return (%)": st.column_config.NumberColumn(format="%+.2f%%"),
+},
+)
+r_col1, r_col2 = st.columns([3, 1], vertical_alignment="bottom")
+remove_sym = r_col1.selectbox(
+"Select Stock Ticker to Remove",
+options=[""] + [r["Ticker"] for r in rows],
+key="remove_ticker_select",
+)
+if r_col2.button(
+"Remove Stock", key="remove_stock_btn", use_container_width=True
+):
+if remove_sym:
+updated = [
+item
+for item in st.session_state.holdings
+if item["Ticker"] != remove_sym
+]
+save_holdings_to_cookie(updated)
+st.rerun()
+else:
+st.warning("Please select a ticker to remove.")
+else:
+st.info("Your portfolio is currently empty.")
