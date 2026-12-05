@@ -43,5 +43,10 @@
     "Ticker": "BLNK",
     "Shares": 1100.0,
     "Buy Price": 4.11
+  },
+  {
+    "Ticker": "CHPT",
+    "Shares": 16.0,
+    "Buy Price": 396.37
   }
 ]
