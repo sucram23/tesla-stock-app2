@@ -98,5 +98,10 @@
     "Ticker": "PYPL",
     "Shares": 120.0,
     "Buy Price": 78.25
+  },
+  {
+    "Ticker": "QS",
+    "Shares": 200.0,
+    "Buy Price": 26.19
   }
 ]
