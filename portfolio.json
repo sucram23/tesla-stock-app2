@@ -113,5 +113,10 @@
     "Ticker": "RBLX",
     "Shares": 140.0,
     "Buy Price": 42.36
+  },
+  {
+    "Ticker": "WMT",
+    "Shares": 72.0,
+    "Buy Price": 41.02
   }
 ]
