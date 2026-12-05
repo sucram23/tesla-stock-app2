@@ -205,7 +205,7 @@ if ticker_symbol:
                 chart_df["Upper Band"] = sma20 + (std20 * 2)
                 chart_df["Lower Band"] = sma20 - (std20 * 2)
             st.line_chart(chart_df, height=450)
-            with news_col:
+        with news_col:
             st.subheader(f"Why {ticker_symbol} Is Moving & Latest News")
             info = stock.info
             company_name = info.get("longName", ticker_symbol)
