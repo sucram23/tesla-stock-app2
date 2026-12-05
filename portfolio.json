@@ -23,5 +23,10 @@
     "Ticker": "AMZN",
     "Shares": 66.0,
     "Buy Price": 154.94
+  },
+  {
+    "Ticker": "ARKG",
+    "Shares": 22.0,
+    "Buy Price": 90.03
   }
 ]
