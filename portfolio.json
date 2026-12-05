@@ -1,0 +1,17 @@
+[
+  {
+    "Ticker": "TSLA",
+    "Shares": 10.0,
+    "Buy Price": 250.0
+  },
+  {
+    "Ticker": "AAPL",
+    "Shares": 5.0,
+    "Buy Price": 180.0
+  },
+  {
+    "Ticker": "NVDA",
+    "Shares": 1.0,
+    "Buy Price": 100.0
+  }
+]
