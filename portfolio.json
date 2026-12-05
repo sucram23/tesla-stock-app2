@@ -58,5 +58,10 @@
     "Ticker": "CSGP",
     "Shares": 28.0,
     "Buy Price": 110.03
+  },
+  {
+    "Ticker": "EOSE",
+    "Shares": 40.0,
+    "Buy Price": 9.98
   }
 ]
