@@ -33,5 +33,10 @@
     "Ticker": "ARKK",
     "Shares": 23.0,
     "Buy Price": 124.473
+  },
+  {
+    "Ticker": "BABA",
+    "Shares": 1.0,
+    "Buy Price": 174.98
   }
 ]
