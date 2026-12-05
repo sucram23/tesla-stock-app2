@@ -93,5 +93,10 @@
     "Ticker": "PRU",
     "Shares": 90.0,
     "Buy Price": 35.0
+  },
+  {
+    "Ticker": "PYPL",
+    "Shares": 120.0,
+    "Buy Price": 78.25
   }
 ]
