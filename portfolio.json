@@ -103,5 +103,10 @@
     "Ticker": "QS",
     "Shares": 200.0,
     "Buy Price": 26.19
+  },
+  {
+    "Ticker": "QZENQ",
+    "Shares": 9.39,
+    "Buy Price": 35.0
   }
 ]
