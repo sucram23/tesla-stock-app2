@@ -1,24 +1,55 @@
+from github import Github
 import hmac
 import json
 import pandas as pd
 import streamlit as st
-from streamlit_cookies_controller import CookieController
 import yfinance as tck
 
 st.set_page_config(page_title="Stock & Portfolio Tracker", layout="wide")
 
-controller = CookieController()
+# Replace with your exact GitHub username/repo
+REPO_NAME = "your-github-username/tesla-stock-app2"
+FILE_PATH = "portfolio.json"
 
 DEFAULT_HOLDINGS = [
     {"Ticker": "TSLA", "Shares": 10.0, "Buy Price": 250.00},
     {"Ticker": "AAPL", "Shares": 5.0, "Buy Price": 180.00},
 ]
 
+def load_holdings_from_github():
+    try:
+        g = Github(st.secrets["GITHUB_TOKEN"])
+        repo = g.get_repo(REPO_NAME)
+        contents = repo.get_contents(FILE_PATH)
+        parsed = json.loads(contents.decoded_content.decode("utf-8"))
+        if isinstance(parsed, list):
+            return parsed
+    except Exception:
+        pass
+    return DEFAULT_HOLDINGS.copy()
 
-def save_holdings_to_cookie(holdings_list):
+def save_holdings_to_github(holdings_list):
     st.session_state.holdings = holdings_list
-    controller.set("portfolio_holdings", json.dumps(holdings_list))
-
+    try:
+        g = Github(st.secrets["GITHUB_TOKEN"])
+        repo = g.get_repo(REPO_NAME)
+        new_json = json.dumps(holdings_list, indent=2)
+        try:
+            contents = repo.get_contents(FILE_PATH)
+            repo.update_file(
+                FILE_PATH,
+                "Update portfolio holdings from app",
+                new_json,
+                contents.sha,
+            )
+        except Exception:
+            repo.create_file(
+                FILE_PATH,
+                "Create portfolio holdings from app",
+                new_json,
+            )
+    except Exception as e:
+        st.error(f"Could not save to GitHub (check REPO_NAME and GITHUB_TOKEN): {e}")
 
 def check_password():
     if st.session_state.get("password_correct", False):
@@ -42,7 +73,6 @@ def check_password():
             )
     return False
 
-
 if not check_password():
     st.stop()
 
@@ -51,24 +81,8 @@ if st.button("Lock App"):
     st.session_state["password_correct"] = False
     st.rerun()
 
-if "holdings_loaded" not in st.session_state:
-    raw_cookie = controller.get("portfolio_holdings")
-    if raw_cookie is not None:
-        try:
-            parsed = (
-                json.loads(raw_cookie)
-                if isinstance(raw_cookie, str)
-                else raw_cookie
-            )
-            st.session_state.holdings = (
-                parsed if isinstance(parsed, list) else list()
-            )
-        except Exception:
-            st.session_state.holdings = DEFAULT_HOLDINGS.copy()
-        st.session_state.holdings_loaded = True
-    elif "holdings" not in st.session_state:
-        st.session_state.holdings = DEFAULT_HOLDINGS.copy()
-
+# Always load latest shared portfolio from GitHub so anyone with the link sees your exact holdings
+st.session_state.holdings = load_holdings_from_github()
 
 def get_live_price(symbol, fallback=0.0):
     try:
@@ -81,7 +95,6 @@ def get_live_price(symbol, fallback=0.0):
     except Exception:
         pass
     return float(fallback), float(fallback)
-
 
 m_tab1, m_tab2 = st.tabs(["US Markets", "Commodities, Bonds & Crypto"])
 
@@ -305,7 +318,6 @@ st.divider()
 
 st.header("My Portfolio")
 
-
 def sync_portfolio_edits():
     editor_state = st.session_state.get("portfolio_editor", {})
     edited_rows = editor_state.get("edited_rows", {})
@@ -328,8 +340,7 @@ def sync_portfolio_edits():
         if new_item["Shares"] > 0:
             updated_holdings.append(new_item)
 
-    save_holdings_to_cookie(updated_holdings)
-
+    save_holdings_to_github(updated_holdings)
 
 rows = list()
 total_value = 0.0
@@ -404,7 +415,7 @@ if c4.button("Add Stock", key="add_stock_btn", use_container_width=True):
             updated.append(
                 {"Ticker": new_sym, "Shares": new_sh, "Buy Price": new_bp}
             )
-        save_holdings_to_cookie(updated)
+        save_holdings_to_github(updated)
         st.rerun()
     else:
         st.error("Please enter a valid ticker symbol.")
@@ -455,7 +466,7 @@ if rows:
                 for item in st.session_state.holdings
                 if item["Ticker"] != remove_sym
             ]
-            save_holdings_to_cookie(updated)
+            save_holdings_to_github(updated)
             st.rerun()
         else:
             st.warning("Please select a ticker to remove.")
